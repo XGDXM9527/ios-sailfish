@@ -7,6 +7,7 @@ on:
       - "shim/**"
       - "tools/mkbootimg_v2.py"
       - "dt/boot_unpacked/dtb"
+      - "dtb/**"
       - "sagit.payload"
       - ".github/workflows/shim.yml"
   workflow_dispatch:
