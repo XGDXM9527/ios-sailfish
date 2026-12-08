@@ -1,0 +1,41 @@
+name: shim
+
+on:
+  push:
+    branches: [sagit]
+    paths:
+      - "shim/**"
+      - "tools/mkbootimg_v2.py"
+      - "dt/boot_unpacked/dtb"
+      - "sagit.payload"
+      - ".github/workflows/shim.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sagit
+
+      - name: Install cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu cpio
+
+      - name: Install mkbootimg shim
+        run: |
+          chmod +x tools/mkbootimg_v2.py
+          sudo ln -sf "$PWD/tools/mkbootimg_v2.py" /usr/local/bin/mkbootimg
+
+      - name: Build shim
+        run: |
+          cd shim
+          ./build.sh ../sagit.payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sagit-shim
+          path: shim/out/shim-boot.img
+          if-no-files-found: error
