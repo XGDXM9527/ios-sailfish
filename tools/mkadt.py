@@ -247,8 +247,8 @@ def build(seed=None, qemu=False, highmem=False, pixel1=False, sagit=False):
             ph(),
             ('device_type', cstr('display-subsystem')),
             ('compatible', cstr('sweet,display')),
-            ('canvas-width', u32(750 if pixel1 else 1125)),
-            ('canvas-height', u32(1334 if pixel1 else 2436)),
+            ('canvas-width', u32(750 if (pixel1 or sagit) else 1125)),
+            ('canvas-height', u32(1334 if (pixel1 or sagit) else 2436)),
         ])] + ([
         # Wi-Fi (bsd/dev/sailfish_wlan.c, QCA6174 on PCIe): launchd starts
         # wifid only if the tree has a node named wlan; SailfishWLAN (the
