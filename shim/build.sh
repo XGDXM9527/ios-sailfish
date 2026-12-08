@@ -26,11 +26,22 @@ if [ -n "${1:-}" ]; then
 else
 	(cd out && rm -rf rd && mkdir rd && cd rd && find . | cpio -o -H newc --quiet | gzip -9 > ../ramdisk.bin)
 fi
-mkbootimg --header_version "${HEADER_VERSION:-2}" --kernel out/Image --ramdisk out/ramdisk.bin \
-	--dtb ../dtb/boot_unpacked/dtb --base 0 --kernel_offset 0x8000 --ramdisk_offset 0x1000000 \
-	--tags_offset 0x100 --dtb_offset 0x1f00000 --pagesize 4096 \
-	--os_version 17.0.0 --os_patch_level 2035-06 \
-	--cmdline "console=null" -o out/shim-boot.img
+if [ "${HEADER_VERSION:-2}" = 0 ]; then
+	# Mi 6 ABL expects Qualcomm's Image.gz-dtb: gzip(Image) + appended DTB.
+	gzip -9 -n -c out/Image > out/Image.gz
+	cat out/Image.gz ../dtb/boot_unpacked/dtb > out/Image.gz-dtb
+	mkbootimg --header_version 0 --kernel out/Image.gz-dtb --ramdisk out/ramdisk.bin \
+		--base 0 --kernel_offset 0x8000 --ramdisk_offset 0x1000000 \
+		--tags_offset 0x100 --pagesize 4096 \
+		--os_version 17.0.0 --os_patch_level 2035-06 \
+		--cmdline "console=null" -o out/shim-boot.img
+else
+	mkbootimg --header_version "${HEADER_VERSION:-2}" --kernel out/Image --ramdisk out/ramdisk.bin \
+		--dtb ../dtb/boot_unpacked/dtb --base 0 --kernel_offset 0x8000 --ramdisk_offset 0x1000000 \
+		--tags_offset 0x100 --dtb_offset 0x1f00000 --pagesize 4096 \
+		--os_version 17.0.0 --os_patch_level 2035-06 \
+		--cmdline "console=null" -o out/shim-boot.img
+fi
 # Host render of the console layout.
 gcc -O1 -Wall -o out/host_test console.c host_test.c && ./out/host_test
 ls -l out/Image out/shim-boot.img
