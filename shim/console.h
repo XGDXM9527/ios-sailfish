@@ -7,9 +7,9 @@
 #define FB_H		1920
 #define FB_BPP		3		/* RGB888, YSTRIDE 0xca8 */
 #else
-#define FB_BASE		0x9c000000UL	/* reserved-memory cont_splash_region */
+#define FB_BASE		0x9d600000UL	/* sagit DTB: splash_region@9d600000, 0x2400000 */
 #define FB_W		1080
-#define FB_H		2400
+#define FB_H		1920
 #define FB_BPP		4		/* a8r8g8b8, matches mainline simplefb */
 #endif
 #define FB_STRIDE	(FB_W * FB_BPP)

@@ -53,10 +53,10 @@ PIXEL1 = dict(
 # values marked CONFIRMED were read from the stock sagit DTB in ios_sagit/dt/.
 # Values marked PROBE are placeholders until the shim runs on real hardware.
 SAGIT = dict(
-    phys_base=0x0, mem_size=0x180000000,  # PROBE: 6 GB DDR, bootloader patches reg
+    phys_base=0x100000000, mem_size=0x80000000,  # PROBE: 6 GB upper bank; 2 GB conservative
     gicd=0x17a00000, gicr=0x17b00000, gicr_stride=0x20000,  # CONFIRMED
-    vtimer=27,  # PROBE: sweet=19, sailfish=27; check timer interrupts
-    fb=0x0, fb_size=0x1700000, fb_w=1080, fb_h=1920, fb_bpp=32,  # PROBE fb base
+    vtimer=19,  # CONFIRMED: DT PPI 3 -> INTID 19, timebase 19.2 MHz
+    fb=0x9d600000, fb_size=0x2400000, fb_w=1080, fb_h=1920, fb_bpp=32,  # CONFIRMED splash_region
     fb_kickoff=None,  # PROBE: command-mode MDP kickoff not yet identified
     ufs=0x1da4000, ufs_size=0x2500,  # CONFIRMED: ufshc@1da4000
     # CONFIRMED MPIDRs from cpu@0..3 and cpu@100..103; clocks are nominal maxima.

@@ -13,7 +13,7 @@
 #include "console.h"
 #include "ufs.h"
 
-#define UFS_BASE	0x01d84000UL	/* ufshc@1d84000, sweet live FDT */
+#define UFS_BASE	0x01da4000UL	/* sagit DTB: ufshc@1da4000, size 0x2500 */
 
 #define REG_CAP		0x00
 #define REG_VER		0x08

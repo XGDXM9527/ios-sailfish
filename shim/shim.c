@@ -17,7 +17,7 @@
 #define PSHOLD			0x0c264000UL
 
 #define GICD_BASE		0x17a00000UL
-#define GICR_BASE		0x17a60000UL
+#define GICR_BASE		0x17b00000UL	/* sagit DTB: GICR at 0x17b00000 */
 #define GICR_SIZE		0x100000UL
 #define GICR_PE_SIZE		0x20000UL
 #define GICR_TYPER		0x08
