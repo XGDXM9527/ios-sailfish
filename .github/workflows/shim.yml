@@ -31,6 +31,8 @@ jobs:
           sudo ln -sf "$PWD/tools/mkbootimg_v2.py" /usr/local/bin/mkbootimg
 
       - name: Build shim
+        env:
+          HEADER_VERSION: 0
         run: |
           cd shim
           ./build.sh ../sagit.payload
