@@ -48,6 +48,11 @@ def main():
     second = open(a.second, 'rb').read() if a.second else b''
     dtb = open(a.dtb, 'rb').read() if a.dtb else b''
 
+    if a.header_version == 0 and dtb:
+        # v0 has no dtb fields: Qualcomm ABL expects the DTB appended to the kernel.
+        kernel += dtb
+        dtb = b''
+
     os_version = parse_version(a.os_version)
     os_patch = parse_patch(a.os_patch_level)
     os_version = (os_version | os_patch) & 0xffffffff
@@ -78,7 +83,8 @@ def main():
         hdr += struct.pack('<I', len(dtb))
         hdr += struct.pack('<Q', a.base + a.dtb_offset)
 
-    assert len(hdr) == (1660 if a.header_version == 2 else 1648), len(hdr)
+    want = {0: 1632, 1: 1648, 2: 1660}.get(a.header_version)
+    assert want is not None and len(hdr) == want, (a.header_version, len(hdr))
 
     out = bytearray()
     out += pad(bytes(hdr), a.pagesize)
