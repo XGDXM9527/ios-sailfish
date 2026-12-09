@@ -14,6 +14,7 @@
 
 #define BOOT_LINE_LENGTH	608
 #define PAGE_16K		0x4000UL
+#define EARLY_LOG_BLOCK		0xb0000000UL	/* Mi 6 ramoops console zone */
 
 struct payload_seg {
 	uint64_t vmaddr, vmsize, file_off, file_size;
@@ -140,6 +141,18 @@ const char *loader_boot_rd(uint64_t rd_start, uint64_t rd_end)
 		ba->CommandLine[i] = p->cmdline[i];
 	ba->memSizeActual = p->mem_size;
 	con_hex2("BOOTARG", "pa=", ba_pa, "top=", top);
+
+	/*
+	 * xnu's start.s appends its first log line to this pstore record before
+	 * the MMU is on, using the size field as the write offset. The Mi 6
+	 * ramoops block still holds whatever Linux left there, so a stale size
+	 * would make that first store walk off the 32MB mapping and fault.
+	 */
+	volatile uint32_t *prz = (volatile uint32_t *)EARLY_LOG_BLOCK;
+	prz[0] = 0x43474244u;		/* "DBGC" */
+	prz[1] = 0;			/* start */
+	prz[2] = 0;			/* size */
+	__asm__ volatile("dsb sy" ::: "memory");
 
 	uintptr_t entry_pa = p->entry_va + pa_of_va_base;
 	con_hex("JUMP", entry_pa);
