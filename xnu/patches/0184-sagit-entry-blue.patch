@@ -1,8 +1,8 @@
 --- a/osfmk/arm64/start.s
 +++ b/osfmk/arm64/start.s
-@@ -126,5 +126,13 @@
- 	.globl EXT(reset_vector)
- LEXT(reset_vector)
+@@ -229,3 +229,11 @@
+ 	.globl EXT(_start)
+ LEXT(_start)
 +	/* SAGIT DEBUG: paint the panel blue the instant XNU entry runs. */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x800000
@@ -11,6 +11,4 @@
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
- 	// Preserve x0 for start_first_cpu, if called
- 	// Unlock the core for debugging
- 	msr		OSLAR_EL1, xzr
+ 	b	EXT(start_first_cpu)
