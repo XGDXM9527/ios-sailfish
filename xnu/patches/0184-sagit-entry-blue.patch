@@ -1,6 +1,6 @@
 --- a/osfmk/arm64/start.s
 +++ b/osfmk/arm64/start.s
-@@ -126,5 +126,14 @@
+@@ -126,5 +126,13 @@
  	.globl EXT(reset_vector)
  LEXT(reset_vector)
 +	/* SAGIT DEBUG: paint the panel blue the instant XNU entry runs. */
