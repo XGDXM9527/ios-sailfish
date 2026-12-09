@@ -1,14 +1,47 @@
 --- a/osfmk/arm64/start.s
 +++ b/osfmk/arm64/start.s
-@@ -229,3 +229,11 @@
+@@ -220,6 +220,14 @@
+ 	.align	3
  	.globl EXT(_start)
  LEXT(_start)
-+	/* SAGIT DEBUG: paint the panel blue the instant XNU entry runs. */
++	/* SAGIT DEBUG: entry reached */
 +	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x800000
++	mov	x2, #0x400000
 +	movz	x3, #0x00a0
 +	movk	x3, #0xff00, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
  	b	EXT(start_first_cpu)
+ 
+ 
+@@ -537,6 +545,14 @@
+ 	.asciz	"SWEET EARLY 0: start.s entered (MMU off)\n"
+ 	.align	2
+ Lsweet_s0_after:
++	/* SAGIT DEBUG: pstore stage 0 passed */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xa000
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ #endif
+ 
+ 	// Set low reset vector before attempting any loads
+@@ -840,6 +856,14 @@
+ 	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
+ #endif /* HAS_APPLE_PAC */
+ 
++	/* SAGIT DEBUG: page tables ready, about to enable MMU */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xffff
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	// Enable caches, MMU, ROP and JOP
+ 	MOV64   x0, SCTLR_EL1_DEFAULT
+ 	MSR_SCTLR_EL1_X0
