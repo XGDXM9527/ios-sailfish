@@ -1,0 +1,12 @@
+--- a/xnu/pexpert/pexpert/arm64/SWEET.h
++++ b/xnu/pexpert/pexpert/arm64/SWEET.h
+@@ -40,8 +40,8 @@
+ /*
+  * Early boot log (osfmk/arm64/sweet_early.c): the ramoops console zone.
+  */
+-#define SWEET_EARLY_LOG_BLOCK     0x82000000
+-#define SWEET_EARLY_LOG_PRZ       0x83540000
++#define SWEET_EARLY_LOG_BLOCK     0xb0000000
++#define SWEET_EARLY_LOG_PRZ       0xb0000000
+ 
+ #define HAS_GIC_V3                1
