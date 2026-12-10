@@ -15,7 +15,22 @@
  	b	EXT(start_first_cpu)
  
  
-@@ -537,6 +545,14 @@
+@@ -232,6 +240,14 @@
+ 	.align 12, 0
+ 	.global	EXT(LowExceptionVectorBase)
+ LEXT(LowExceptionVectorBase)
++	/* SAGIT DEBUG: exception vector hit */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x80ff
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	/* EL1 SP 0 */
+ 	b		.
+ 	.align	7
+@@ -537,12 +553,28 @@
  	.asciz	"SWEET EARLY 0: start.s entered (MMU off)\n"
  	.align	2
  Lsweet_s0_after:
@@ -30,41 +45,10 @@
  #endif
  
  	// Set low reset vector before attempting any loads
-@@ -582,6 +598,14 @@
- 	mov		sp, x0
- 
- 	// Load address to the C init routine into link register
-+	/* SAGIT DEBUG: stacks set */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0x8000
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 	adrp	lr, EXT(arm_init)@page
- 	add		lr, lr, EXT(arm_init)@pageoff
- 	add		lr, lr, x22							// Convert to KVA
-@@ -608,6 +632,14 @@
- 	subs	x2, x2, #1							//   entries--
- 	b.ne	Linvalidate_bootstrap				// } while (entries != 0)
- 
-+	/* SAGIT DEBUG: bootstrap tables invalidated */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0xf080
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 	/*
- 	 * In order to reclaim memory on targets where TZ0 (or some other entity)
- 	 * must be located at the base of memory, iBoot may set the virtual and
-@@ -750,6 +782,14 @@
- #endif
- 	and		x0, x25, #(TTBR_BADDR_MASK)
- 	mov		x19, lr
-+	/* SAGIT DEBUG: page tables built */
+ 	adrp	x0, EXT(LowExceptionVectorBase)@page
+ 	add		x0, x0, EXT(LowExceptionVectorBase)@pageoff
+ 	MSR_VBAR_EL1_X0
++	/* SAGIT DEBUG: VBAR set */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xffff
@@ -72,10 +56,69 @@
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
- 	bl		EXT(set_mmu_ttb)
- 	mov		lr, x19
- 	add		x0, x25, PGBYTES
-@@ -840,6 +880,14 @@
+ 
+ 
+ 	// Get the kernel memory parameters from the boot args
+@@ -551,12 +583,28 @@
+ 	ldr		x24, [x20, BA_MEM_SIZE]				// Get the physical memory size
+ 	adrp	x25, EXT(bootstrap_pagetables)@page	// Get the start of the page tables
+ 	ldr		x26, [x20, BA_BOOT_FLAGS]			// Get the kernel boot flags
++	/* SAGIT DEBUG: boot args loaded */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xff00
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 
+ 	// Clear the registers that will be used to store the userspace thread pointer and CPU number.
+ 	// We may not actually be booting from ordinal CPU 0, so this register will be updated
+ 	// in ml_parse_cpu_topology(), which happens later in bootstrap.
+ 	msr		TPIDRRO_EL0, xzr
+ 	msr		TPIDR_EL0, xzr
++	/* SAGIT DEBUG: TPIDR cleared */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x8000
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 
+ 	// Set up exception stack pointer
+ 	adrp	x0, EXT(excepstack_top)@page		// Load top of exception stack
+@@ -572,6 +620,14 @@
+ #endif
+ 
+ 	mov		sp, x0
++	/* SAGIT DEBUG: SP_EL1 set */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xffff
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 
+ 	// Set up interrupt stack pointer
+ 	adrp	x0, EXT(intstack_top)@page			// Load top of irq stack
+@@ -580,6 +636,14 @@
+ 	sub		x0, x0, x23
+ 	msr		SPSel, #0							// Set SP_EL0 to interrupt stack
+ 	mov		sp, x0
++	/* SAGIT DEBUG: SP_EL0 set */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x8000
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 
+ 	// Load address to the C init routine into link register
+ 	adrp	lr, EXT(arm_init)@page
+@@ -840,6 +904,14 @@
  	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
  #endif /* HAS_APPLE_PAC */
  
