@@ -103,6 +103,12 @@ const char *loader_boot_rd(uint64_t rd_start, uint64_t rd_end)
 	con_hex("VIRT", p->virt_base);
 	con_hex("ENTRY", p->entry_va);
 
+	uint64_t mmfr0;
+	__asm__ volatile("mrs %0, ID_AA64MMFR0_EL1" : "=r"(mmfr0));
+	con_hex("MMFR0", mmfr0);
+	con_hex("PARange", mmfr0 & 0xf);		/* 2 = 40-bit, 3 = 42-bit */
+	con_hex("TGran16", (mmfr0 >> 20) & 0xf);	/* 1 = supported */
+
 	/* The payload must not overlap where the kernel goes. */
 	if (rd_end > p->phys_base && rd_start < p->phys_base + p->mem_size)
 		return "ramdisk overlaps kernel memory";
