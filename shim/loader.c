@@ -108,6 +108,10 @@ const char *loader_boot_rd(uint64_t rd_start, uint64_t rd_end)
 	con_hex("MMFR0", mmfr0);
 	con_hex("PARange", mmfr0 & 0xf);		/* 2 = 40-bit, 3 = 42-bit */
 	con_hex("TGran16", (mmfr0 >> 20) & 0xf);	/* 1 = supported */
+	con_str("PROBE", "halted; reboot to fastboot to restore");
+	con_flush();
+	for (;;)
+		__asm__ volatile("wfe");
 
 	/* The payload must not overlap where the kernel goes. */
 	if (rd_end > p->phys_base && rd_start < p->phys_base + p->mem_size)
