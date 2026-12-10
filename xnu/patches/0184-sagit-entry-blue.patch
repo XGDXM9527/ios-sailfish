@@ -30,14 +30,59 @@
  #endif
  
  	// Set low reset vector before attempting any loads
-@@ -840,6 +856,14 @@
- 	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
- #endif /* HAS_APPLE_PAC */
+@@ -582,6 +598,14 @@
+ 	mov		sp, x0
  
-+	/* SAGIT DEBUG: page tables ready, about to enable MMU */
+ 	// Load address to the C init routine into link register
++	/* SAGIT DEBUG: stacks set */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x8000
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	adrp	lr, EXT(arm_init)@page
+ 	add		lr, lr, EXT(arm_init)@pageoff
+ 	add		lr, lr, x22							// Convert to KVA
+@@ -608,6 +632,14 @@
+ 	subs	x2, x2, #1							//   entries--
+ 	b.ne	Linvalidate_bootstrap				// } while (entries != 0)
+ 
++	/* SAGIT DEBUG: bootstrap tables invalidated */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xf080
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	/*
+ 	 * In order to reclaim memory on targets where TZ0 (or some other entity)
+ 	 * must be located at the base of memory, iBoot may set the virtual and
+@@ -750,6 +782,14 @@
+ #endif
+ 	and		x0, x25, #(TTBR_BADDR_MASK)
+ 	mov		x19, lr
++	/* SAGIT DEBUG: page tables built */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xffff
++	movk	x3, #0xff00, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	bl		EXT(set_mmu_ttb)
+ 	mov		lr, x19
+ 	add		x0, x25, PGBYTES
+@@ -840,6 +880,14 @@
+ 	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
+ #endif /* HAS_APPLE_PAC */
+ 
++	/* SAGIT DEBUG: about to enable MMU */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xffe0
 +	movk	x3, #0xff00, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
