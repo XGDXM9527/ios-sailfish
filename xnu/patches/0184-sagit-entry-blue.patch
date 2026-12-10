@@ -4,7 +4,7 @@
  	.align	3
  	.globl EXT(_start)
  LEXT(_start)
-+	/* SAGIT DEBUG: entry reached */
++	/* SAGIT DEBUG: entry blue */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0x00a0
@@ -19,22 +19,22 @@
  	.align 12, 0
  	.global	EXT(LowExceptionVectorBase)
  LEXT(LowExceptionVectorBase)
-+	/* SAGIT DEBUG: exception vector hit */
++	/* SAGIT DEBUG: exception red */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
-+	movz	x3, #0x80ff
-+	movk	x3, #0xff00, lsl #16
++	movz	x3, #0x0000
++	movk	x3, #0xffff, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
  	/* EL1 SP 0 */
  	b		.
  	.align	7
-@@ -537,12 +553,28 @@
+@@ -537,26 +553,82 @@
  	.asciz	"SWEET EARLY 0: start.s entered (MMU off)\n"
  	.align	2
  Lsweet_s0_after:
-+	/* SAGIT DEBUG: pstore stage 0 passed */
++	/* SAGIT DEBUG: pstore green */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xa000
@@ -48,7 +48,7 @@
  	adrp	x0, EXT(LowExceptionVectorBase)@page
  	add		x0, x0, EXT(LowExceptionVectorBase)@pageoff
  	MSR_VBAR_EL1_X0
-+	/* SAGIT DEBUG: VBAR set */
++	/* SAGIT DEBUG: VBAR cyan */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xffff
@@ -59,15 +59,40 @@
  
  
  	// Get the kernel memory parameters from the boot args
-@@ -551,12 +583,28 @@
- 	ldr		x24, [x20, BA_MEM_SIZE]				// Get the physical memory size
- 	adrp	x25, EXT(bootstrap_pagetables)@page	// Get the start of the page tables
- 	ldr		x26, [x20, BA_BOOT_FLAGS]			// Get the kernel boot flags
-+	/* SAGIT DEBUG: boot args loaded */
+ 	ldr		x22, [x20, BA_VIRT_BASE]			// Get the kernel virt base
++	/* SAGIT DEBUG: x22 pink */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
-+	movz	x3, #0xff00
-+	movk	x3, #0xff00, lsl #16
++	movz	x3, #0x80ff
++	movk	x3, #0xffff, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	ldr		x23, [x20, BA_PHYS_BASE]			// Get the kernel phys base
++	/* SAGIT DEBUG: x23 orange */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x8000
++	movk	x3, #0xffff, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	ldr		x24, [x20, BA_MEM_SIZE]				// Get the physical memory size
++	/* SAGIT DEBUG: x24 white */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xffff
++	movk	x3, #0xffff, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 	adrp	x25, EXT(bootstrap_pagetables)@page	// Get the start of the page tables
+ 	ldr		x26, [x20, BA_BOOT_FLAGS]			// Get the kernel boot flags
++	/* SAGIT DEBUG: x26 magenta */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0x00ff
++	movk	x3, #0xffff, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
@@ -77,10 +102,10 @@
  	// in ml_parse_cpu_topology(), which happens later in bootstrap.
  	msr		TPIDRRO_EL0, xzr
  	msr		TPIDR_EL0, xzr
-+	/* SAGIT DEBUG: TPIDR cleared */
++	/* SAGIT DEBUG: TPIDR lime */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
-+	movz	x3, #0x8000
++	movz	x3, #0xff00
 +	movk	x3, #0xff00, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
@@ -88,45 +113,15 @@
  
  	// Set up exception stack pointer
  	adrp	x0, EXT(excepstack_top)@page		// Load top of exception stack
-@@ -572,6 +620,14 @@
- #endif
- 
- 	mov		sp, x0
-+	/* SAGIT DEBUG: SP_EL1 set */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0xffff
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 
- 	// Set up interrupt stack pointer
- 	adrp	x0, EXT(intstack_top)@page			// Load top of irq stack
-@@ -580,6 +636,14 @@
- 	sub		x0, x0, x23
- 	msr		SPSel, #0							// Set SP_EL0 to interrupt stack
- 	mov		sp, x0
-+	/* SAGIT DEBUG: SP_EL0 set */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0x8000
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 
- 	// Load address to the C init routine into link register
- 	adrp	lr, EXT(arm_init)@page
-@@ -840,6 +904,14 @@
+@@ -840,6 +912,14 @@
  	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
  #endif /* HAS_APPLE_PAC */
  
-+	/* SAGIT DEBUG: about to enable MMU */
++	/* SAGIT DEBUG: MMU yellow */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
-+	movz	x3, #0xffe0
-+	movk	x3, #0xff00, lsl #16
++	movz	x3, #0xff00
++	movk	x3, #0xffff, lsl #16
 +1:	str	w3, [x1], #4
 +	subs	x2, x2, #4
 +	b.ne	1b
