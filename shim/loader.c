@@ -15,7 +15,7 @@
 #define BOOT_LINE_LENGTH	608
 #define PAGE_16K		0x4000UL
 #define EARLY_LOG_BLOCK		0xb0000000UL	/* Mi 6 ramoops console zone */
-#define XNU_EARLY_LOG_BLOCK	0x82000000UL	/* SWEET_EARLY_LOG_PRZ in this kernel */
+#define XNU_EARLY_LOG_PRZ	0x83540000UL	/* SWEET_EARLY_LOG_PRZ in this kernel */
 
 struct payload_seg {
 	uint64_t vmaddr, vmsize, file_off, file_size;
@@ -151,7 +151,7 @@ const char *loader_boot_rd(uint64_t rd_start, uint64_t rd_end)
 	 * off the mapping and fault.
 	 */
 	volatile uint32_t *prz;
-	prz = (volatile uint32_t *)XNU_EARLY_LOG_BLOCK;
+	prz = (volatile uint32_t *)XNU_EARLY_LOG_PRZ;
 	prz[0] = 0x43474244u;		/* "DBGC" */
 	prz[1] = 0;			/* start */
 	prz[2] = 0;			/* size */
