@@ -34,7 +34,7 @@
  	.asciz	"SWEET EARLY 0: start.s entered (MMU off)\n"
  	.align	2
  Lsweet_s0_after:
-+	/* SAGIT DEBUG: pstore passed */
++	/* SAGIT DEBUG: pstore */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xa000
@@ -45,7 +45,22 @@
  #endif
  
  	// Set low reset vector before attempting any loads
-@@ -840,10 +864,27 @@
+@@ -738,6 +762,14 @@
+ 	add		x0, x0, EXT(sysreg_restore)@pageoff
+ 	ldr		x1, [x0, SR_RESTORE_TCR_EL1]
+ 	MSR_TCR_EL1_X1
++	mrs	x1, TCR_EL1
++	mov	x2, #7
++	lsl	x2, x2, #32
++	bic	x1, x1, x2
++	mov	x2, #2
++	lsl	x2, x2, #32
++	orr	x1, x1, x2
++	msr	TCR_EL1, x1
+ 
+ 	/* Set up translation table base registers.
+ 	 *	TTBR0 - V=P table @ top of kernel
+@@ -840,10 +872,26 @@
  	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
  #endif /* HAS_APPLE_PAC */
  
@@ -58,9 +73,7 @@
 +	subs	x2, x2, #4
 +	b.ne	1b
  	// Enable caches, MMU, ROP and JOP
--	MOV64   x0, SCTLR_EL1_DEFAULT
-+	mrs	x0, SCTLR_EL1
-+	orr	x0, x0, #1
+ 	MOV64   x0, SCTLR_EL1_DEFAULT
  	MSR_SCTLR_EL1_X0
  	isb		sy
 +	/* SAGIT DEBUG: MMU on */
