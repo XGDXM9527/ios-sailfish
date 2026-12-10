@@ -4,7 +4,7 @@
  	.align	3
  	.globl EXT(_start)
  LEXT(_start)
-+	/* SAGIT DEBUG: entry blue */
++	/* SAGIT DEBUG: entry */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0x00a0
@@ -19,7 +19,7 @@
  	.align 12, 0
  	.global	EXT(LowExceptionVectorBase)
  LEXT(LowExceptionVectorBase)
-+	/* SAGIT DEBUG: exception red */
++	/* SAGIT DEBUG: exception */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0x0000
@@ -30,11 +30,11 @@
  	/* EL1 SP 0 */
  	b		.
  	.align	7
-@@ -537,26 +553,82 @@
+@@ -537,6 +553,14 @@
  	.asciz	"SWEET EARLY 0: start.s entered (MMU off)\n"
  	.align	2
  Lsweet_s0_after:
-+	/* SAGIT DEBUG: pstore green */
++	/* SAGIT DEBUG: pstore passed */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xa000
@@ -45,79 +45,11 @@
  #endif
  
  	// Set low reset vector before attempting any loads
- 	adrp	x0, EXT(LowExceptionVectorBase)@page
- 	add		x0, x0, EXT(LowExceptionVectorBase)@pageoff
- 	MSR_VBAR_EL1_X0
-+	/* SAGIT DEBUG: VBAR cyan */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0xffff
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 
- 
- 	// Get the kernel memory parameters from the boot args
- 	ldr		x22, [x20, BA_VIRT_BASE]			// Get the kernel virt base
-+	/* SAGIT DEBUG: x22 pink */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0x80ff
-+	movk	x3, #0xffff, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 	ldr		x23, [x20, BA_PHYS_BASE]			// Get the kernel phys base
-+	/* SAGIT DEBUG: x23 orange */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0x8000
-+	movk	x3, #0xffff, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 	ldr		x24, [x20, BA_MEM_SIZE]				// Get the physical memory size
-+	/* SAGIT DEBUG: x24 white */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0xffff
-+	movk	x3, #0xffff, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 	adrp	x25, EXT(bootstrap_pagetables)@page	// Get the start of the page tables
- 	ldr		x26, [x20, BA_BOOT_FLAGS]			// Get the kernel boot flags
-+	/* SAGIT DEBUG: x26 magenta */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0x00ff
-+	movk	x3, #0xffff, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 
- 	// Clear the registers that will be used to store the userspace thread pointer and CPU number.
- 	// We may not actually be booting from ordinal CPU 0, so this register will be updated
- 	// in ml_parse_cpu_topology(), which happens later in bootstrap.
- 	msr		TPIDRRO_EL0, xzr
- 	msr		TPIDR_EL0, xzr
-+	/* SAGIT DEBUG: TPIDR lime */
-+	movz	x1, #0x9d60, lsl #16
-+	mov	x2, #0x400000
-+	movz	x3, #0xff00
-+	movk	x3, #0xff00, lsl #16
-+1:	str	w3, [x1], #4
-+	subs	x2, x2, #4
-+	b.ne	1b
- 
- 	// Set up exception stack pointer
- 	adrp	x0, EXT(excepstack_top)@page		// Load top of exception stack
-@@ -840,6 +912,14 @@
+@@ -840,10 +864,27 @@
  	PAC_INIT_KEY_STATE tmp=x0, tmp2=x1
  #endif /* HAS_APPLE_PAC */
  
-+	/* SAGIT DEBUG: MMU yellow */
++	/* SAGIT DEBUG: before MMU */
 +	movz	x1, #0x9d60, lsl #16
 +	mov	x2, #0x400000
 +	movz	x3, #0xff00
@@ -126,5 +58,19 @@
 +	subs	x2, x2, #4
 +	b.ne	1b
  	// Enable caches, MMU, ROP and JOP
- 	MOV64   x0, SCTLR_EL1_DEFAULT
+-	MOV64   x0, SCTLR_EL1_DEFAULT
++	mrs	x0, SCTLR_EL1
++	orr	x0, x0, #1
  	MSR_SCTLR_EL1_X0
+ 	isb		sy
++	/* SAGIT DEBUG: MMU on */
++	movz	x1, #0x9d60, lsl #16
++	mov	x2, #0x400000
++	movz	x3, #0xffff
++	movk	x3, #0xffff, lsl #16
++1:	str	w3, [x1], #4
++	subs	x2, x2, #4
++	b.ne	1b
+ 
+ #if !VMAPPLE && !defined(SWEET)
+ 	MOV64   x1, SCTLR_EL1_DEFAULT
